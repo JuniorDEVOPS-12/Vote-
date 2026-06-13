@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Vote du Meilleur Professeur | Festival des Managers 2026</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      background-color: #ffffff;
+      color: #000000;
+      overflow-x: hidden;
+    }
+
+    @font-face {
+      font-family: 'DG Bebo';
+      src: local('Arial Black'), local('Helvetica Bold');
+    }
+
+    @font-face {
+      font-family: 'Cinematografica';
+      src: local('Cinematografica'), local('Impact');
+    }
+
+    .title-primary {
+      font-family: 'DG Bebo', 'Poppins', sans-serif;
+      letter-spacing: -0.02em;
+    }
+
+    .title-event {
+      font-family: 'Cinematografica', 'Poppins', sans-serif;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+    }
+
+    .fade-up {
+      opacity: 0;
+      transform: translateY(30px);
+      transition: opacity 0.7s cubic-bezier(0.2, 0.9, 0.4, 1.1), transform 0.7s ease;
+    }
+
+    .fade-up.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, rgba(125,44,13,0.03) 0%, rgba(135,63,30,0.08) 100%);
+      padding: 80px 0;
+    }
+
+    .hero-content {
+      text-align: center;
+      max-width: 800px;
+      margin: 0 auto;
+    }
+
+    .hero-badge {
+      background: rgba(125,44,13,0.1);
+      backdrop-filter: blur(4px);
+      display: inline-block;
+      padding: 8px 24px;
+      border-radius: 60px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: #7d2c0d;
+      margin-bottom: 32px;
+      border: 1px solid rgba(125,44,13,0.2);
+    }
+
+    h1 {
+      font-size: clamp(2.5rem, 8vw, 5rem);
+      color: #7d2c0d;
+      margin-bottom: 20px;
+      line-height: 1.2;
+    }
+
+    .subtitle-fest {
+      font-size: clamp(1.2rem, 4vw, 1.8rem);
+      color: #873f1e;
+      margin-bottom: 24px;
+      font-weight: 500;
+    }
+
+    .hero-text {
+      font-size: 1.1rem;
+      color: #2c2c2c;
+      margin-bottom: 48px;
+      max-width: 600px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .btn-primary {
+      background: #7d2c0d;
+      border: none;
+      padding: 16px 42px;
+      border-radius: 50px;
+      font-family: 'Poppins', sans-serif;
+      font-weight: 600;
+      font-size: 1.1rem;
+      color: white;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 8px 20px rgba(125,44,13,0.25);
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .btn-primary:hover {
+      background: #873f1e;
+      transform: translateY(-4px);
+      box-shadow: 0 16px 28px rgba(125,44,13,0.35);
+    }
+
+    .btn-secondary {
+      background: transparent;
+      border: 2px solid #7d2c0d;
+      padding: 12px 32px;
+      border-radius: 50px;
+      font-weight: 600;
+      color: #7d2c0d;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-secondary:hover {
+      background: #7d2c0d10;
+      transform: scale(1.02);
+    }
+
+    .card-glass {
+      background: white;
+      border-radius: 36px;
+      padding: 32px 28px;
+      box-shadow: 0 20px 40px -12px rgba(0, 0, 0, 0.1);
+      transition: all 0.3s ease;
+      border: 1px solid rgba(125,44,13,0.1);
+    }
+
+    .card-glass:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 28px 40px -16px rgba(125,44,13,0.2);
+    }
+
+    .form-group {
+      margin-bottom: 24px;
+      text-align: left;
+    }
+
+    label {
+      font-weight: 500;
+      margin-bottom: 8px;
+      display: block;
+      color: #1e1e1e;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 14px 18px;
+      font-family: 'Poppins', sans-serif;
+      border: 1.5px solid #e2e2e2;
+      border-radius: 28px;
+      font-size: 1rem;
+      transition: all 0.2s;
+      background: #fff;
+    }
+
+    input:focus, select:focus {
+      outline: none;
+      border-color: #7d2c0d;
+      box-shadow: 0 0 0 3px rgba(125,44,13,0.1);
+    }
+
+    .error-message {
+      color: #d9534f;
+      font-size: 0.85rem;
+      margin-top: 8px;
+    }
+
+    .professors-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 32px;
+      margin: 48px 0;
+    }
+
+    .professor-card {
+      background: white;
+      border-radius: 32px;
+      padding: 28px 20px 24px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.25s ease;
+      border: 2px solid transparent;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.05);
+    }
+
+    .professor-card.selected {
+      border-color: #7d2c0d;
+      background: #fffaf7;
+      transform: scale(1.02);
+      box-shadow: 0 20px 30px -12px rgba(125,44,13,0.2);
+    }
+
+    .professor-card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 24px 36px -12px rgba(0, 0, 0, 0.15);
+    }
+
+    .avatar-icon {
+      width: 80px;
+      height: 80px;
+      background: #f0e4de;
+      border-radius: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 20px;
+      font-size: 2.5rem;
+      color: #7d2c0d;
+    }
+
+    .prof-name {
+      font-size: 1.3rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .prof-subject {
+      color: #873f1e;
+      font-weight: 500;
+      font-size: 0.9rem;
+    }
+
+    .vote-submit-btn {
+      background: #7d2c0d;
+      width: 100%;
+      padding: 16px;
+      font-size: 1.2rem;
+      font-weight: bold;
+      border: none;
+      border-radius: 60px;
+      color: white;
+      margin-top: 32px;
+      transition: 0.2s;
+      cursor: pointer;
+    }
+
+    .vote-submit-btn:disabled {
+      background: #b0a098;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.7);
+      backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      opacity: 0;
+      visibility: hidden;
+      transition: all 0.3s;
+    }
+
+    .modal-overlay.active {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .modal-content {
+      background: white;
+      max-width: 400px;
+      width: 90%;
+      border-radius: 48px;
+      padding: 32px 28px;
+      text-align: center;
+      transform: scale(0.9);
+      transition: transform 0.3s;
+    }
+
+    .modal-overlay.active .modal-content {
+      transform: scale(1);
+    }
+
+    .close-modal {
+      background: #7d2c0d;
+      border: none;
+      padding: 12px 30px;
+      border-radius: 40px;
+      color: white;
+      margin-top: 20px;
+      cursor: pointer;
+    }
+
+    @media (max-width: 640px) {
+      .container {
+        padding: 0 20px;
+      }
+      .professors-grid {
+        gap: 20px;
+      }
+      .card-glass {
+        padding: 24px 20px;
+      }
+      .prof-name {
+        font-size: 1.1rem;
+      }
+    }
+  </style>
+</head>
+<body>
+<main id="app">
+  <div style="display: flex; justify-content: center; align-items: center; height: 100vh;">
+    <div style="text-align: center;">
+      <i class="fas fa-spinner fa-pulse" style="font-size: 3rem; color: #7d2c0d;"></i>
+      <p style="margin-top: 20px; font-family: Poppins;">Chargement...</p>
+    </div>
+  </div>
+</main>
+
+<script>
+  (function() {
+    // Configuration Supabase
+    const SUPABASE_URL = 'https://zxlqukfjoykasvjhmdga.supabase.co';
+    const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inp4bHF1a2Zqb3lrYXN2amhtZGdhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODEzNjAyOTYsImV4cCI6MjA5NjkzNjI5Nn0.3O3FcGw3VtZHkI55wU3CGHdZQ9CPV_P5enSQdbBeSZw';
+    
+    let supabase = null;
+    let useLocalStorage = false;
+    
+    try {
+      supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+      console.log("✅ Supabase connecté");
+    } catch(e) {
+      console.error("❌ Erreur Supabase:", e);
+      useLocalStorage = true;
+    }
+    
+    // Liste complète des professeurs selon votre demande
+    const PROFESSORS = [
+      { id: 1, name: "Monsieur Fall", emoji: "👨‍🏫" },
+      { id: 2, name: "Monsieur Samb", emoji: "👨‍🏫" },
+      { id: 3, name: "Monsieur Sambou", emoji: "👨‍🏫" },
+      { id: 4, name: "Monsieur Sow", emoji: "👨‍🏫" },
+      { id: 5, name: "Monsieur Ndome", emoji: "👨‍🏫" },
+      { id: 6, name: "Monsieur Kassé", emoji: "👨‍🏫" },
+      { id: 7, name: "Monsieur Dieng", emoji: "👨‍🏫" },
+      { id: 8, name: "Monsieur Digbeu", emoji: "👨‍🏫" },
+      { id: 9, name: "Monsieur Mbengue", emoji: "👨‍🏫" },
+      { id: 10, name: "Monsieur Sall", emoji: "👨‍🏫" },
+      { id: 11, name: "Monsieur Thiaw", emoji: "👨‍🏫" },
+      { id: 12, name: "Monsieur Seck", emoji: "👨‍🏫" },
+      { id: 13, name: "Monsieur Baldé", emoji: "👨‍🏫" },
+      { id: 14, name: "Monsieur Sagna", emoji: "👨‍🏫" },
+      { id: 15, name: "Monsieur Camille", emoji: "👨‍🏫" },
+      { id: 16, name: "Monsieur Ndiaye", emoji: "👨‍🏫" },
+      { id: 17, name: "Monsieur Niang", emoji: "👨‍🏫" },
+      { id: 18, name: "Monsieur Ndour", emoji: "👨‍🏫" },
+      { id: 19, name: "Madame Sarr", emoji: "👩‍🏫" },
+      { id: 20, name: "Monsieur Hanne", emoji: "👨‍🏫" }
+    ];
+
+    let currentView = 'hero';
+    let studentData = { nom: "", prenom: "", classe: "" };
+    let selectedProfessorId = null;
+    const appContainer = document.getElementById('app');
+
+    async function checkExistingVote(nom, prenom, classe) {
+      if (useLocalStorage || !supabase) {
+        const key = `vote_${nom}_${prenom}_${classe}`.toLowerCase().replace(/\s/g, '');
+        return localStorage.getItem(key) !== null;
+      }
+      try {
+        const { data, error } = await supabase
+          .from('votes')
+          .select('id')
+          .eq('nom', nom)
+          .eq('prenom', prenom)
+          .eq('classe', classe)
+          .maybeSingle();
+        if (error) throw error;
+        return !!data;
+      } catch(err) {
+        console.warn("Erreur check:", err);
+        return false;
+      }
+    }
+
+    async function saveVote(nom, prenom, classe, professorId, professorName) {
+      if (useLocalStorage || !supabase) {
+        const key = `vote_${nom}_${prenom}_${classe}`.toLowerCase().replace(/\s/g, '');
+        localStorage.setItem(key, JSON.stringify({ professorId, professorName, date: new Date() }));
+        return true;
+      }
+      try {
+        const { error } = await supabase
+          .from('votes')
+          .insert([{ nom, prenom, classe, professor_id: professorId, professor_name: professorName, created_at: new Date().toISOString() }]);
+        if (error) throw error;
+        return true;
+      } catch(err) {
+        throw err;
+      }
+    }
+
+    function render() {
+      if (currentView === 'hero') renderHero();
+      else if (currentView === 'identification') renderIdentification();
+      else if (currentView === 'vote') renderVote();
+      else if (currentView === 'blocked') renderBlocked();
+      setTimeout(() => {
+        document.querySelectorAll('.fade-up').forEach(el => {
+          const rect = el.getBoundingClientRect();
+          if (rect.top < window.innerHeight - 50) el.classList.add('visible');
+        });
+      }, 100);
+    }
+
+    function renderHero() {
+      appContainer.innerHTML = `
+        <section class="hero">
+          <div class="container hero-content">
+            <div class="hero-badge fade-up">🎓 Édition 2026</div>
+            <h1 class="title-primary fade-up">Vote du Meilleur<br>Professeur</h1>
+            <div class="subtitle-fest title-event fade-up">Festival des Managers 2026</div>
+            <p class="hero-text fade-up">Participez à l'élection du professeur qui vous a le plus inspiré cette année.</p>
+            <button id="startVoteBtn" class="btn-primary fade-up"><i class="fas fa-trophy"></i> Commencer le vote</button>
+          </div>
+        </section>
+      `;
+      const btn = document.getElementById('startVoteBtn');
+      if (btn) btn.onclick = () => { currentView = 'identification'; render(); };
+    }
+
+    function renderIdentification() {
+      appContainer.innerHTML = `
+        <section style="min-height:100vh; display:flex; align-items:center; justify-content:center; padding: 40px 20px;">
+          <div class="container" style="max-width:560px;">
+            <div class="card-glass fade-up">
+              <div style="text-align:center; margin-bottom:24px;">
+                <i class="fas fa-id-card" style="font-size:3rem; color:#7d2c0d;"></i>
+                <h2 class="title-primary" style="margin-top:12px;">Identification</h2>
+                <p style="color:#5a5a5a;">Veuillez renseigner vos informations</p>
+              </div>
+              <form id="identForm">
+                <div class="form-group">
+                  <label>Nom *</label>
+                  <input type="text" id="nom" placeholder="Votre nom" required>
+                </div>
+                <div class="form-group">
+                  <label>Prénom *</label>
+                  <input type="text" id="prenom" placeholder="Votre prénom" required>
+                </div>
+                <div class="form-group">
+                  <label>Classe *</label>
+                  <select id="classe" required>
+                    <option value="">Sélectionnez</option>
+                    <option>LG1</option><option>LG2</option><option>LTL1</option><option>LTL2</option>
+                    <option>LDA1</option><option>LIAGE1</option><option>LIAGE2</option><option>USF</option>
+                  </select>
+                </div>
+                <div id="formError" class="error-message"></div>
+                <button type="submit" class="btn-primary" style="width:100%; justify-content:center;">Continuer <i class="fas fa-arrow-right"></i></button>
+              </form>
+            </div>
+          </div>
+        </section>
+      `;
+      const form = document.getElementById('identForm');
+      if (form) {
+        form.onsubmit = async (e) => {
+          e.preventDefault();
+          const nom = document.getElementById('nom').value.trim();
+          const prenom = document.getElementById('prenom').value.trim();
+          const classe = document.getElementById('classe').value;
+          if (!nom || !prenom || !classe) {
+            document.getElementById('formError').innerText = "Tous les champs sont obligatoires.";
+            return;
+          }
+          try {
+            const already = await checkExistingVote(nom, prenom, classe);
+            if (already) {
+              currentView = 'blocked';
+              render();
+            } else {
+              studentData = { nom, prenom, classe };
+              currentView = 'vote';
+              render();
+            }
+          } catch (err) {
+            document.getElementById('formError').innerText = "Erreur. Réessayez.";
+          }
+        };
+      }
+    }
+
+    function renderVote() {
+      selectedProfessorId = null;
+      appContainer.innerHTML = `
+        <section style="min-height:100vh; padding: 60px 0 80px;">
+          <div class="container">
+            <div style="text-align:center; margin-bottom:16px;">
+              <span class="hero-badge" style="background:#7d2c0d10;">Étape finale</span>
+              <h2 class="title-primary" style="color:#7d2c0d;">Choisissez votre professeur</h2>
+              <p style="max-width:500px; margin:12px auto;">Bonjour <strong>${studentData.prenom} ${studentData.nom}</strong> (${studentData.classe})</p>
+            </div>
+            <div class="professors-grid" id="professorsGrid"></div>
+            <div style="display:flex; justify-content:center;">
+              <button id="confirmVoteBtn" class="vote-submit-btn" style="max-width:400px;" disabled><i class="fas fa-vote-yea"></i> Confirmer mon vote</button>
+            </div>
+          </div>
+        </section>
+      `;
+      const grid = document.getElementById('professorsGrid');
+      PROFESSORS.forEach(prof => {
+        const card = document.createElement('div');
+        card.className = 'professor-card';
+        card.innerHTML = `
+          <div class="avatar-icon"><i class="fas fa-chalkboard-user" style="font-size:2.8rem;"></i></div>
+          <div class="prof-name">${prof.name}</div>
+          <div style="margin-top:16px; font-size:1.8rem;">${prof.emoji}</div>
+        `;
+        card.onclick = () => {
+          document.querySelectorAll('.professor-card').forEach(c => c.classList.remove('selected'));
+          card.classList.add('selected');
+          selectedProfessorId = prof.id;
+          document.getElementById('confirmVoteBtn').disabled = false;
+        };
+        grid.appendChild(card);
+      });
+      const confirmBtn = document.getElementById('confirmVoteBtn');
+      if (confirmBtn) {
+        confirmBtn.onclick = async () => {
+          if (!selectedProfessorId) return;
+          const selectedProf = PROFESSORS.find(p => p.id === selectedProfessorId);
+          try {
+            const already = await checkExistingVote(studentData.nom, studentData.prenom, studentData.classe);
+            if (already) {
+              showModal("Information", "Vous avez déjà participé au vote.", true);
+              return;
+            }
+            await saveVote(studentData.nom, studentData.prenom, studentData.classe, selectedProf.id, selectedProf.name);
+            showModal("Merci !", `Votre vote pour ${selectedProf.name} a bien été enregistré.`, false);
+          } catch (err) {
+            showModal("Erreur", "Impossible d'enregistrer le vote. Réessayez.", true);
+          }
+        };
+      }
+    }
+
+    function renderBlocked() {
+      appContainer.innerHTML = `
+        <section style="min-height:100vh; display:flex; align-items:center; justify-content:center; padding:20px;">
+          <div class="card-glass" style="text-align:center; max-width:460px;">
+            <i class="fas fa-ban" style="font-size:4rem; color:#d9534f; margin-bottom:20px;"></i>
+            <h2 class="title-primary" style="color:#7d2c0d;">Déjà participant</h2>
+            <p style="font-size:1.2rem; margin:20px 0;">Vous avez déjà participé au vote.</p>
+            <p style="color:#666;">Chaque étudiant ne peut voter qu'une seule fois.</p>
+            <button id="backHomeBtn" class="btn-secondary" style="margin-top:28px;"><i class="fas fa-home"></i> Retour à l'accueil</button>
+          </div>
+        </section>
+      `;
+      const backBtn = document.getElementById('backHomeBtn');
+      if (backBtn) {
+        backBtn.onclick = () => {
+          currentView = 'hero';
+          studentData = { nom: "", prenom: "", classe: "" };
+          selectedProfessorId = null;
+          render();
+        };
+      }
+    }
+
+    function showModal(title, message, isError = false) {
+      const overlay = document.createElement('div');
+      overlay.className = 'modal-overlay';
+      overlay.innerHTML = `
+        <div class="modal-content">
+          <i class="fas ${isError ? 'fa-exclamation-triangle' : 'fa-check-circle'}" style="font-size:3rem; color:#7d2c0d; margin-bottom:16px;"></i>
+          <h3 style="font-family:'DG Bebo';">${title}</h3>
+          <p style="margin:16px 0;">${message}</p>
+          <button class="close-modal">Fermer</button>
+        </div>
+      `;
+      document.body.appendChild(overlay);
+      setTimeout(() => overlay.classList.add('active'), 10);
+      const closeBtn = overlay.querySelector('.close-modal');
+      closeBtn.onclick = () => {
+        overlay.classList.remove('active');
+        setTimeout(() => {
+          overlay.remove();
+          if (!isError) {
+            currentView = 'hero';
+            studentData = { nom: "", prenom: "", classe: "" };
+            selectedProfessorId = null;
+            render();
+          }
+        }, 300);
+      };
+    }
+
+    render();
+  })();
+</script>
+</body>
+</html>
